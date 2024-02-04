@@ -1,0 +1,49 @@
+# Read character from generic input
+01 1d 00 00 # 00: LIT INT
+02 00 00 00 # 01: #2 (GETC)
+# Check if EOF
+02 01 10 00 # 02: DUP LIT EQ
+ff ff ff ff # 03: #-1
+# If EOF, finish execution
+01 03 08 00 # 04: LIT SWAP JMPF
+1D 00 00 00 # 05: $1D
+# Check if character is digit
+01 15 02 02 # 06: LIT SUB DUP DUP
+30 00 00 00 # 07: #48 (' ')
+01 13 05 00 # 08: LIT LT PUSH
+00 00 00 00 # 09: #0
+01 12 06 19 # 0A: LIT GT POP OR
+07 00 00 00 # 0B: #7
+# If not digit, go to emit subroutine
+01 03 08 00 # 0C: LIT SWAP JMPZ
+15 00 00 00 # 0D: $15
+# Character was digit, let's buffer it
+01 0e 01 1c # 0E: LIT RLOD LIT SHFT
+00 00 00 00 # 0F: #0
+03 00 00 00 # 10: #3
+19 01 03 0f # 11: OR LIT SWAP RSTO
+00 00 00 00 # 12: #0
+# Go back to main loop
+01 07 00 00 # 13: LIT JUMP
+00 00 00 00 # 14: #0
+# Emit subroutine
+04 01 0e 00 # 15: ZAP LIT RLOD
+00 00 00 00 # 16: #0
+01 1d 00 00 # 17: LIT INT
+01 00 00 00 # 18: #1 (PUTC)
+01 02 0f 00 # 19: LIT DUP RSTO
+00 00 00 00 # 1A: #0
+01 07 00 00 # 1B: LIT JUMP
+00 00 00 00 # 1C: #0
+# Exit routine
+# Check if there's something buffered that isn't zero
+04 01 0e 02 # 1D: ZAP LIT RLOD DUP
+00 00 00 00 # 1E: #0
+01 10 00 00 # 1F: LIT EQ
+00 00 00 00 # 20: #0
+01 03 08 00 # 21: LIT SWAP JMPF
+25 00 00 00 # 22: $25
+01 1d 00 00 # 23: LIT INT
+01 00 00 00 # 24: #1 (PUTC)
+04 01 07 00 # 25: ZAP LIT JUMP
+ff ff ff ff # 26: #-1
